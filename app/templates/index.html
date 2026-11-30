@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dictum - Gravar</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>Dictum</h1>
+    <p>"o que foi dito"</p>
+  </header>
+
+  <main class="container">
+    
+    <form action="{{ url_for('home.upload_file') }}" method="post" enctype="multipart/form-data" id="upload-form">
+        <!-- Upload -->
+        <label class="card" style="cursor: pointer;">
+          <p id="file-label">Clique para selecionar MP3 / MP4</p>
+          <i class="fa-solid fa-upload icon"></i>
+          <input type="file" name="file" accept=".mp3,.mp4,.wav,.m4a" style="display: none;" onchange="this.form.submit()">
+        </label>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if transcription %}
+    <div class="result-section">
+        <h3>Resultado da Transcrição:</h3>
+        <div class="transcription-text">
+            {{ transcription }}
+        </div>
+        <button class="btn" onclick="window.print()">
+            Gerar PDF <i class="fa-solid fa-file-pdf icon"></i>
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- Navegação -->
+    <nav class="nav-icons">
+        <a href="{{ url_for('home.index') }}" class="nav-btn active" title="Gravar">
+            <i class="fa-solid fa-microphone"></i>
+        </a>
+        <a href="{{ url_for('historico.historico') }}" class="nav-btn" title="Histórico">
+            <i class="fa-solid fa-folder"></i>
+        </a>
+        <a href="#" class="nav-btn" title="Perfil">
+            <i class="fa-solid fa-user"></i>
+        </a>
+    </nav>
+
+  </main>
+
+  <style>
+    body { font-family: 'Georgia', serif; background-color: #f5ede0; margin: 0; padding: 0; }
+    .header { text-align: center; padding: 40px 0; color: #c41e3a; }
+    .header h1 { font-size: 48px; margin: 0; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; text-align: center; }
+    .card { background: white; border: 2px dashed #c41e3a; border-radius: 20px; padding: 40px; display: block; margin-bottom: 30px; }
+    .icon { font-size: 48px; color: #c41e3a; margin-top: 20px; }
+    .btn { background: #c41e3a; color: white; border: none; padding: 15px 30px; border-radius: 25px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+    .alert { background: #fff; border-left: 4px solid #c41e3a; padding: 15px; margin-bottom: 20px; }
+    .result-section { background: white; padding: 20px; border-radius: 10px; text-align: left; margin-top: 20px; }
+    .transcription-text { background: #f9f9f9; padding: 15px; border-radius: 5px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; margin: 10px 0; }
+    .nav-icons { display: flex; justify-content: space-around; background: white; padding: 15px; border-radius: 30px; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .nav-btn { font-size: 24px; color: #999; text-decoration: none; }
+    .nav-btn.active { color: #c41e3a; }
+  </style>
+
+</body>
+</html>
