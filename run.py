@@ -1,11 +1,8 @@
-import os
 from dotenv import load_dotenv
 
-load_dotenv()
-
-print("OPENAI_API_KEY =", os.getenv("OPENAI_API_KEY"))
-
 from app import create_app
+
+load_dotenv()
 
 app = create_app()
 
