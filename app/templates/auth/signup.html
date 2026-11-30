@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dictum - Cadastrar</title>
+    <style>
+        /* Mantendo a mesma identidade visual elegante */
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #F7F1E3; /* Fundo bege claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .register-card {
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .logo-title {
+            font-size: 5rem;
+            color: #B82C2C; /* Vermelho Dictum */
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .logo-subtitle {
+            font-size: 1.2rem;
+            color: #B82C2C;
+            font-style: italic;
+            margin-top: 5px;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            color: #B82C2C;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        /* Inputs arredondados */
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 1px solid #707070;
+            border-radius: 30px;
+            box-sizing: border-box;
+            background-color: #FFFFFF;
+            font-family: 'Georgia', serif;
+            color: #555;
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #A0A0A0;
+        }
+
+        /* Botão vermelho arredondado para Cadastrar */
+        .btn-submit {
+            background-color: #B82C2C;
+            color: #FFFFFF;
+            border: none;
+            padding: 15px 45px;
+            font-size: 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            margin-top: 20px;
+            transition: background-color 0.2s;
+            width: 50%;
+        }
+
+        .btn-submit:hover {
+            background-color: #912222;
+        }
+
+        /* Link para voltar ao login */
+        .login-link {
+            margin-top: 25px;
+            font-size: 1.1rem;
+            color: #B82C2C;
+        }
+
+        .login-link a {
+            color: #B82C2C;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        /* Alerta para senhas incompatíveis ou erros do Firebase */
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <h1 class="logo-title">Dictum</h1>
+    <div class="logo-subtitle">“O que foi dito”</div>
+
+    <h2 class="section-title">Crie sua conta:</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert-error">
+          {% for message in messages %}
+            {{ message }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('cadastro.cadastrar') }}" method="POST">
+        
+        <div class="form-group">
+            <input type="email" class="form-control" name="email" placeholder="Email:" required>
+        </div>
+        
+        <div class="form-group">
+            <input type="password" class="form-control" name="senha" placeholder="Senha:" required>
+        </div>
+
+        <div class="form-group">
+            <input type="password" class="form-control" name="confirma_senha" placeholder="Confirme sua Senha:" required>
+        </div>
+        
+        <button type="submit" class="btn-submit">Cadastrar</button>
+    </form>
+
+    <div class="login-link">
+        Entrar na sua <a href="{{ url_for('login.login') }}">conta</a>
+    </div>
+</div>
+
+</body>
+</html>
