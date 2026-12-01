@@ -1,21 +1,32 @@
-# ADR 0003: Organização Interna em Camadas com Separação de Rotas, Serviços e Integrações
+# ADR 0003: Organização interna com ports e adapters
 
 ## Status
 Aceito
 
 ## Contexto
-No Dictum, rotas HTTP em Flask, processamento local de áudio com Faster-Whisper, persistência no Firebase Cloud Firestore e exportação de documentos `.docx` com `python-docx` tendem a ficar misturados quando tudo fica no mesmo arquivo ou função. Separar claramente essas responsabilidades facilita a manutenção, o reuso e a aplicação de princípios SOLID e padrões GoF.
+As rotas Flask estavam acopladas diretamente à API OpenAI e ao client do Firestore. Isso dificultava aplicar SOLID, testar e trocar provedores sem reescrever o fluxo HTTP.
 
 ## Decisão
-Organizar o código interno da aplicação separando camadas/módulos de apresentação (rotas/Blueprints e templates/estáticos), serviços de aplicação/domínio (transcrição, edição, exportação `.docx`, histórico) e adaptadores de infraestrutura (cliente Firebase e motor Faster-Whisper).
+Organizar o código em:
+- **rotas/Blueprints** (apresentação HTTP);
+- **portas** em `app/domain/ports.py` (`Transcriber`, `TranscriptionRepository`, `Transcription`);
+- **adaptadores** em `app/adapters/` (`OpenAITranscriber`, `FirestoreTranscriptionRepository`);
+- **composição** na inicialização da aplicação (`create_app`).
 
-## Alternativas Consideradas
-- **Script único / Rotas acopladas diretamente ao modelo e ao banco:** Descartado porque dificulta isolar falhas, testar ou alterar a formatação do `.docx` e o acesso a dados sem mexer nas rotas HTTP.
-- **Arquitetura de microsserviços independentes por funcionalidade:** Descartado por adicionar complexidade de rede e implantação desnecessária para o escopo atual do projeto.
+## Alternativas consideradas
+- **Manter tudo nas rotas** (script procedural): descartado por violar SRP/DIP e impedir demonstração limpa de SOLID/GoF.
+- **Clean Architecture completa com muitos casos de uso e layers**: descartado por excesso de cerimônia para o tamanho atual do sistema.
+- **MVC rígido com models ORM**: descartado porque a persistência principal é Firestore, não um ORM relacional.
 
 ## Consequências
-- **Positivas:** Maior coesão e menor acoplamento entre camadas, facilitando refatorações e a rastreabilidade de mudanças por Pull Request.
-- **Negativas:** Exige mais arquivos e encaminhamento entre camadas para fluxos simples, aumentando um pouco a navegação inicial entre pastas.
+**Positivas**
+- Rotas orquestram; detalhes de OpenAI e Firestore ficam isolados.
+- Facilita evidenciar SOLID (S, D, O, I) e padrões Adapter/Strategy.
+- Troca de provedor de transcrição tende a se limitar a um novo adaptador.
 
-## Pull Request de Implementação
-- [Aguardando link do PR]
+**Negativas**
+- Mais arquivos e indireção.
+- Exige disciplina: se a rota voltar a instanciar `OpenAI()` direto, a decisão é desfeita na prática.
+
+## Pull Request de implementação
+- [colar link do PR `refactor/adapters` ou equivalente]

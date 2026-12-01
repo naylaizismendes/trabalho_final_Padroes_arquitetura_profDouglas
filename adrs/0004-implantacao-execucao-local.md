@@ -1,21 +1,34 @@
-# ADR 0004: Execução Local da Transcrição com Faster-Whisper e Persistência em Nuvem
+# ADR 0004: Implantação e execução local
 
 ## Status
 Aceito
 
 ## Contexto
-O Dictum processa gravações de audiências jurídicas sensíveis e precisa operar sem depender de APIs pagas de transcrição em nuvem ou GPUs externas dedicadas, mantendo ao mesmo tempo a autenticação de utilizadores e o histórico de transcrições acessíveis na nuvem.
+O trabalho será avaliado a partir do repositório e do README. O professor e o próprio grupo precisam subir a aplicação de forma previsível em máquina local, sem cluster nem pipeline complexo de produção.
 
 ## Decisão
-Executar a inferência de fala para texto localmente em CPU utilizando o modelo `small` do Faster-Whisper com quantização `int8` no ambiente da aplicação Flask, mantendo a autenticação e o armazenamento do histórico no Firebase.
+Executar a aplicação **localmente** com:
+- ambiente virtual Python;
+- dependências em `requirements.txt`;
+- variáveis em `.env` (ex.: `OPENAI_API_KEY`);
+- credencial Firebase `serviceAccountKey.json` na raiz (fora do Git);
+- entrada por `python run.py` (Flask em modo desenvolvimento).
 
-## Alternativas Consideradas
-- **Transcrição em GPU na nuvem ou API externa paga:** Descartado por aumentar custos operacionais, exigir infraestrutura externa e enviar áudios de processos judiciais para serviços de terceiros.
-- **Execução totalmente offline sem base em nuvem:** Descartado porque dificultaria a consulta centralizada do histórico e a gestão de contas de utilizador fora da máquina local.
+## Alternativas consideradas
+- **Docker Compose obrigatório**: descartado para não impor barreira extra de setup na correção, embora possa ser adicionado depois.
+- **Deploy cloud como entrega principal** (Render/Railway/GCP): descartado como requisito mínimo; o enunciado prioriza repositório, arquitetura e código.
+- **Transcrição 100% offline como premissa de deploy**: descartado na decisão atual de provedor (ver ADR 0005); manteria outro perfil de instalação (modelos locais, CPU, etc.).
 
 ## Consequências
-- **Positivas:** Maior privacidade dos ficheiros de áudio processados localmente, sem custo de API de transcrição e funcionamento em hardware convencional.
-- **Negativas:** O tempo de transcrição depende da CPU local e a sincronização do histórico continua a exigir conectividade com o Firebase.
+**Positivas**
+- Setup alinhado ao que a disciplina consegue avaliar rápido.
+- README consegue descrever o caminho feliz de ponta a ponta.
+- Segredos permanecem fora do versionamento (`.gitignore`).
 
-## Pull Request de Implementação
-- [Aguardando link do PR]
+**Negativas**
+- Cada máquina precisa configurar chave OpenAI e Firebase.
+- Modo `debug=True` não é adequado para produção real.
+- Dependência de rede para Auth, Firestore e Whisper.
+
+## Pull Request de implementação
+- [colar link do PR]
