@@ -1,16 +1,25 @@
-# 2. Atributos de Qualidade
+# 2. Atributos de qualidade
 
-## Desempenho e Latência Local (Eficiência de Desempenho)
-- **Decisão relacionada:** ADR 0004 (Execução local com `Faster-Whisper` modelo `small` e quantização `int8` em CPU).
-- **Medida observável:** Tempo de processamento da transcrição em CPU convencional dentro da proporção máxima de 1:1 em relação à duração do áudio/vídeo original (ex.: até 5 minutos para um áudio de 5 minutos), sem dependência de GPU externa em nuvem.
-- **Trade-off assumido:** Rodar a inferência localmente na CPU evita custos de infraestrutura/API externa e mantém a privacidade da mídia, mas troca a velocidade máxima de processamento de um servidor com GPU pela capacidade de processamento da máquina local.
+Os três atributos mais importantes para este sistema (ISO/IEC 25010):
 
-## Segurança e Privacidade dos Dados
-- **Decisão relacionada:** ADR 0002 (Firebase Cloud Firestore e autenticação por usuário) e ADR 0004 (processamento local de áudio).
-- **Medida observável:** Arquivos de áudio e vídeo processados localmente sem envio a APIs terceiras de transcrição, sessões autenticadas no Flask e isolamento/acesso aos históricos vinculados ao `user_id` do usuário autenticado.
-- **Trade-off assumido:** Manter o áudio localmente e o histórico/autenticação na nuvem reduz exposição de mídia bruta em serviços externos de IA, mas exige conexão com a internet para salvar alterações e consultar o histórico.
+## 1. Segurança (confidentiality / authenticity)
+- **Por que este:** o sistema trata gravações de processos e dados de conta. Acesso indevido ao histórico ou a contas é inaceitável.
+- **Decisão de arquitetura:** autenticação com Firebase Authentication e associação de cada transcrição ao `user_id` (ADR 0002).
+- **Medida observável:** rotas de upload e histórico só respondem com sessão autenticada (`user_id` na session).
 
-## Confiabilidade e Integridade Documental
-- **Decisão relacionada:** ADR 0005 (Geração dinâmica de `.docx` com `python-docx`) e ADR 0002 (Persistência no Firestore).
-- **Medida observável:** Geração de arquivos `.docx` íntegros e legíveis em editores padrão (Microsoft Word, Google Docs, LibreOffice) com formatação configurada (fonte Arial 12, texto justificado e metadados cronológicos) e salvamento consistente das revisões no banco.
-- **Trade-off assumido:** Gerar o `.docx` dinamicamente em memória com formatação fixa garante padronização rápida sem acúmulo de arquivos temporários no disco, em troca de menor flexibilidade de layout livre na exportação.
+## 2. Confiabilidade (fault tolerance)
+- **Por que este:** falha na API de transcrição ou no Firestore não pode derrubar a aplicação inteira sem feedback.
+- **Decisão de arquitetura:** tratamento de erro nas rotas de upload e histórico, com mensagem ao usuário (flash) e log do erro.
+- **Medida observável:** em falha da OpenAI ou do Firestore, o usuário recebe mensagem de erro e a aplicação continua respondendo.
+
+## 3. Manutenibilidade (modularity / modifiability)
+- **Por que este:** a disciplina exige evolução com SOLID e GoF; trocar o provedor de transcrição ou o banco não deve espalhar mudanças em todas as rotas.
+- **Decisão de arquitetura:** portas (`Transcriber`, `TranscriptionRepository`) e adaptadores concretos (ADR 0003).
+- **Medida observável:** a rota de upload depende das portas, não de `OpenAI` nem de Firestore diretamente.
+
+## Trade-off assumido
+Priorizamos **privacidade relativa do histórico por usuário** e **simplicidade de deploy local** em troca de:
+- dependência de conectividade com a API OpenAI e com o Firebase;
+- latência e custo da transcrição externos (não controlamos o tempo da API).
+
+Ou seja: ganhamos menos código de infraestrutura e autenticação pronta; perdemos independência de rede e previsibilidade de custo/tempo de transcrição.

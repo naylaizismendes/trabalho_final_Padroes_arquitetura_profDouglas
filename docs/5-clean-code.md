@@ -1,21 +1,43 @@
 # 5. Clean Code
 
-## Nomes Significativos e Intenção Clara
-- **Prática:** Usar nomes descritivos para variáveis, funções, rotas e módulos relacionados a upload, transcrição, histórico e exportação `.docx`, evitando abreviações ambíguas.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Facilita a leitura do fluxo de dados sem depender de comentários excessivos para explicar o propósito de cada elemento.
+## Nomes claros
+Exemplos no código:
+- `allowed_file`, `upload_file`, `list_by_user`, `OpenAITranscriber`, `FirestoreTranscriptionRepository`.
+- O nome diz a intenção sem precisar de comentário explicativo longo.
 
-## Funções Curtas, Coesas e com Nível Consistente de Abstração
-- **Prática:** Dividir operações em funções focadas (por exemplo, validar/higienizar arquivo, executar transcrição, salvar no Firestore e gerar o `.docx`) em vez de blocos longos que misturam múltiplas etapas.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Melhora a testabilidade, a manutenção e a compreensão rápida de cada etapa.
+**Trecho:** `app/routes/home.py`, `app/adapters/`  
+**Link permanente:** *[colar]*
 
-## Tratamento Explícito de Erros, Limites e Entradas
-- **Prática:** Validar formatos de mídia suportados, higienizar nomes de arquivos (`secure_filename`), checar autenticação/sessão e lidar com falhas de processamento ou persistência de forma previsível.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Evita falhas silenciosas ou comportamentos inesperados diante de arquivos inválidos, sessões expiradas ou erros externos.
+## Funções pequenas e com uma responsabilidade
+- Validação de extensão isolada em `allowed_file`.
+- Transcrição isolada no adaptador.
+- Persistência isolada no repositório.
+- A rota coordena o fluxo, sem concentrar todas as regras de infraestrutura.
 
-## Ausência de Código Morto, Duplicação e Regras Mágicas
-- **Prática:** Centralizar configurações/constantes (como extensões permitidas, modelo `Faster-Whisper` e parâmetros de formatação do `.docx`) e remover trechos não utilizados ou repetidos.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Reduz inconsistências quando um parâmetro muda e mantém o repositório limpo e alinhado ao `ruff`.
+**Trecho:** `allowed_file` + `OpenAITranscriber.transcribe` + `FirestoreTranscriptionRepository.save`  
+**Link permanente:** *[colar]*
+
+## Poucos parâmetros e dados explícitos
+O dataclass `Transcription` agrupa `content`, `audio_filename`, `date_created` e `user_id`, evitando passar vários parâmetros soltos para o repositório.
+
+**Trecho:** `app/domain/ports.py` (`Transcription`)  
+**Link permanente:** *[colar]*
+
+## Tratamento de erro explícito
+- Upload sem arquivo ou extensão inválida → flash + redirect.
+- Falha na transcrição/persistência → `except` com mensagem ao usuário.
+- Histórico sem sessão → redirect para login.
+
+**Trecho:** `app/routes/home.py` e `app/routes/historico.py`  
+**Link permanente:** *[colar]*
+
+## Comentários só quando explicam o “porquê”
+O código prioriza nomes e estrutura. Comentários residuais de correção pontual devem ser removidos ou substituídos por nomes/estrutura melhores.
+
+## Linter
+- Ferramenta: **ruff** (`ruff check` e `ruff format`).
+- Configuração versionada: `pyproject.toml` ou `ruff.toml` na raiz.
+- Comando:
+  ```bash
+  ruff check .
+  ruff format --check .

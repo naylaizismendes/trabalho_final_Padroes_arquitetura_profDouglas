@@ -1,19 +1,41 @@
-# 6. Padrões de Projeto (GoF)
 
-## Padrão 1: Factory Method / Strategy (ex.: seleção ou construção de processadores/exportadores/adaptadores)
-- **Categoria:** Criacional / Comportamental
-- **Problema no Dictum:** Centralizar e isolar a criação ou escolha de componentes de processamento, persistência ou exportação sem espalhar condicionais complexas pelas rotas Flask.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Facilita a manutenção e a extensão do comportamento sem alterar as rotas ou camadas superiores.
+---
 
-## Padrão 2: Adapter / Facade (ex.: encapsulamento do Faster-Whisper, Firebase Firestore ou python-docx)
-- **Categoria:** Estrutural
-- **Problema no Dictum:** Isolar detalhes de bibliotecas externas (`Faster-Whisper`, `Firebase Admin / Firestore`, `python-docx`) por trás de interfaces ou fachadas simples para o restante da aplicação.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Reduz o acoplamento direto às APIs externas e concentra eventuais ajustes de versão ou configuração em um único ponto.
+### `docs/6-gof.md`
 
-## Padrão 3: Template Method / Observer (se aplicável no fluxo de transcrição ou geração de documento)
-- **Categoria:** Comportamental
-- **Problema no Dictum:** Padronizar etapas recorrentes do fluxo (como preparação de dados, validação, execução e formatação/salvamento) mantendo clareza na sequência de execução.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Garante consistência entre execuções e torna o fluxo mais legível para a equipe.
+```markdown
+# 6. Padrões GoF
+
+Foram aplicados pelo menos três padrões com problema real neste projeto.
+
+## 1. Adapter (estrutural)
+- **Problema concreto:** a rota não deve conhecer detalhes da API OpenAI nem do client do Firestore. Esses provedores têm interfaces próprias e podem mudar.
+- **Onde está:**
+  - `app/adapters/openai_transcriber.py` — adapta o client OpenAI à porta `Transcriber`
+  - `app/adapters/firestore_repository.py` — adapta o Firestore à porta `TranscriptionRepository`
+- **Benefício:** a aplicação fala com contratos estáveis; trocar provedor muda só o adaptador.
+- **Custo:** mais classes e um nível de indireção; o fluxo fica menos “linear” para quem lê pela primeira vez.
+
+```mermaid
+classDiagram
+  class Transcriber {
+    <<Protocol>>
+    +transcribe(audio_path) str
+  }
+  class OpenAITranscriber {
+    -client
+    -model
+    +transcribe(audio_path) str
+  }
+  class TranscriptionRepository {
+    <<Protocol>>
+    +save(transcription)
+    +list_by_user(user_id) list
+  }
+  class FirestoreTranscriptionRepository {
+    -db
+    +save(transcription)
+    +list_by_user(user_id) list
+  }
+  Transcriber <|.. OpenAITranscriber
+  TranscriptionRepository <|.. FirestoreTranscriptionRepository

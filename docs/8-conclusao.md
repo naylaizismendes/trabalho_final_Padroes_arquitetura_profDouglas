@@ -1,18 +1,23 @@
 # 8. Conclusão
 
-## Síntese do Projeto
-O Dictum consolida uma aplicação web em Python com Flask/Blueprints para transcrição local de audiências jurídicas em CPU via `Faster-Whisper` (modelo `small`, quantização `int8`), revisão textual, persistência no Firebase Cloud Firestore e exportação dinâmica de documentos `.docx` com `python-docx`, agora estruturada com decisões arquiteturais registradas em ADRs, padronização de estilo com `ruff` e documentação técnica modular.
+## O que funcionou
+- Separar o sistema em Blueprints tornou as rotas legíveis por assunto (login, cadastro, upload, histórico).
+- Introduzir portas e adaptadores deixou explícita a dependência de OpenAI e Firestore e abriu caminho para SOLID e GoF sem discurso vazio.
+- ADRs e documentação no próprio repositório facilitam a correção e a defesa do projeto.
 
-## Principais Benefícios Obtidos
-- **Clareza arquitetural e rastreabilidade:** Separação de responsabilidades e registro explícito de decisões e *trade-offs* nos ADRs (`0001` a `0005`) e na documentação em `docs/`.
-- **Privacidade e economia na transcrição:** Execução local em CPU sem envio de gravações de audiências a serviços externos de transcrição ou necessidade de GPU em nuvem.
-- **Padronização de código e documentos:** Uso de `ruff` para qualidade/formatação do código e geração automatizada de `.docx` com formatação consistente.
+## O que não funcionou / ficou frágil
+- A documentação inicial descreveu recursos que o código ainda não tinha. Isso quebrou a Regra de Ouro até o alinhamento texto ↔ código.
+- Login baseado apenas em existência de e-mail no Firebase é insuficiente para produção.
+- Dependência total de rede (OpenAI + Firebase) limita uso offline e previsibilidade de custo.
 
-## Limitações e Pontos de Atenção
-- **Tempo de processamento em CPU:** Transcrições de áudios longos dependem da capacidade da CPU local no ambiente de execução.
-- **Dependência de conectividade para o histórico:** Autenticação e persistência no Firebase Cloud Firestore exigem acesso à internet.
-- **Preenchimento de evidências de código:** Os links permanentes com hash de commit e trechos específicos de SOLID, Clean Code, GoF e padrão transversal devem ser completados após a consolidação final dos commits na `main`.
+## O que faríamos diferente
+- Definir primeiro o que o código realmente entrega e só então documentar.
+- Ligar os adaptadores desde o primeiro PR de refatoração, não deixar a rota no modelo antigo.
+- Evoluir autenticação (verificação real de credenciais) e, se o produto crescer, fila assíncrona para transcrições longas.
 
-## Próximos Passos
-- Concluir e revisar os Pull Requests pendentes da equipe (incluindo SOLID, trechos de código, links de commit e `README.md`).
-- Validar a execução completa do `ruff check` e `ruff format --check` no repositório atualizado antes da entrega final.
+## Referências
+- Livro da disciplina de Projeto de Arquitetura de Software (PUC Campinas).
+- Refactoring Guru — catálogo de padrões GoF e code smells: https://refactoring.guru
+- Documentação Flask: https://flask.palletsprojects.com/
+- Documentação OpenAI Audio API: https://platform.openai.com/docs/guides/speech-to-text
+- Firebase Admin Python: https://firebase.google.com/docs/admin/setup

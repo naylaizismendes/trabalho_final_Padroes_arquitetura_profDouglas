@@ -1,26 +1,69 @@
+
+---
+
+### `docs/4-solid.md`
+
+```markdown
 # 4. Princípios SOLID
 
-## S — Single Responsibility Principle (Princípio da Responsabilidade Única)
-- **Aplicação no Dictum:** Separar responsabilidades distintas em módulos/classes próprias (ex.: rotas HTTP/Blueprints, transcrição com `Faster-Whisper`, persistência no Firebase Cloud Firestore e geração de `.docx` com `python-docx`), em vez de concentrar tudo na mesma rota ou função.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Facilita localizar e corrigir problemas em cada etapa do fluxo sem alterar outras partes do sistema.
+Cada princípio abaixo aponta para o código deste repositório e para o efeito prático.
 
-## O — Open/Closed Principle (Princípio Aberto/Fechado)
-- **Aplicação no Dictum:** Estruturar pontos de extensão (como formatos suportados, formatação de exportação ou estratégias/adaptadores de processamento) para permitir evoluções sem reescrever fluxos centrais já testados.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Reduz o risco de quebrar comportamentos existentes ao adicionar novos recursos ou ajustes.
+## S — Single Responsibility
+**Onde:** separação entre rota de upload, adaptador de transcrição e repositório de histórico.
 
-## L — Liskov Substitution Principle (Princípio da Substituição de Liskov)
-- **Aplicação no Dictum:** Garantir que implementações ou adaptadores intercambiáveis cumpram o mesmo contrato esperado pelos serviços que os consomem (por exemplo, serviços de persistência ou exportação mantendo assinaturas e retornos consistentes).
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Permite trocar ou refatorar implementações sem surpresas em tempo de execução.
+- A rota orquestra o fluxo HTTP (validar request, responder, flash).
+- `OpenAITranscriber` só transcreve.
+- `FirestoreTranscriptionRepository` só persiste/lista.
 
-## I — Interface Segregation Principle (Princípio da Segregação de Interfaces)
-- **Aplicação no Dictum:** Manter funções, módulos e interfaces enxutos e específicos para o que cada consumidor precisa, evitando dependências de métodos ou parâmetros irrelevantes.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Deixa o acoplamento mais baixo e o uso de cada componente mais claro.
+**Problema que evita:** a função `upload_file` concentrar validação, I/O de arquivo, chamada de API e persistência no mesmo bloco.
 
-## D — Dependency Inversion Principle (Princípio da Inversão de Dependência)
-- **Aplicação no Dictum:** Fazer com que regras/serviços de aplicação dependam de abstrações ou interfaces/parâmetros injetados, em vez de instanciar diretamente detalhes concretos de infraestrutura em todos os lugares.
-- **Trecho de código:** `[Inserir trecho do código e link permanente com hash do commit]`
-- **Efeito obtido:** Torna o código mais modular, legível e fácil de manter.
+**Trecho:** `app/routes/home.py` (orquestração) + `app/adapters/openai_transcriber.py` + `app/adapters/firestore_repository.py`  
+**Link permanente:** *[colar permalink do commit]*
+
+## O — Open/Closed
+**Onde:** porta `Transcriber` e implementações em `app/adapters/`.
+
+Para usar outro provedor de transcrição no futuro, cria-se uma nova classe que implementa `Transcriber`, sem reescrever a lógica principal da rota.
+
+**Efeito:** extensão por novo adaptador, em vez de `if provider == ...` espalhado na rota.
+
+**Trecho:** `app/domain/ports.py` (`class Transcriber`) e `app/adapters/openai_transcriber.py`  
+**Link permanente:** *[colar permalink]*
+
+## L — Liskov Substitution
+**Onde:** qualquer implementação de `Transcriber` ou `TranscriptionRepository` deve respeitar o contrato da porta.
+
+`OpenAITranscriber.transcribe(path) -> str` e `FirestoreTranscriptionRepository.save/list_by_user` seguem as assinaturas definidas em `ports.py`. Uma implementação que quebrasse o contrato (ex.: lançar erro não tratado em todo caso de sucesso) não seria substituível.
+
+**Efeito:** a rota pode receber qualquer objeto que cumpra o protocolo.
+
+**Trecho:** `app/domain/ports.py`  
+**Link permanente:** *[colar permalink]*
+
+## I — Interface Segregation
+**Onde:** portas pequenas e específicas.
+
+- `Transcriber` só expõe `transcribe`.
+- `TranscriptionRepository` só expõe `save` e `list_by_user`.
+
+Ninguém é forçado a depender de métodos que não usa.
+
+**Efeito:** adaptadores permanecem focados; testes e substituições ficam mais simples.
+
+**Trecho:** `app/domain/ports.py`  
+**Link permanente:** *[colar permalink]*
+
+## D — Dependency Inversion
+**Onde:** a camada de rotas depende das abstrações (`Transcriber`, `TranscriptionRepository`), não dos detalhes `OpenAI` e Firestore.
+
+Os detalhes ficam nos adaptadores. A composição (quem instancia o quê) ocorre na inicialização da aplicação.
+
+**Problema que evita:** rotas importando e acoplando diretamente `OpenAI()` e `firestore.client()` no meio do caso de uso.
+
+**Trecho:** uso das portas na rota + implementação nos adapters  
+**Link permanente:** *[colar permalink do PR que ligou os adapters]*
+
+## Antes e depois
+- **Antes:** `upload_file` criava `OpenAI()` e gravava no Firestore direto.
+- **Depois:** a rota usa as portas; OpenAI e Firestore ficam atrás dos adaptadores.
+- **PR da refatoração:** *[link do PR refactor-adapters]*
