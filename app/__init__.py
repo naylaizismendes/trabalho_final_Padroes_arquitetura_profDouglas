@@ -9,15 +9,15 @@ def create_app():
     app = Flask(__name__)
 
     # Configurações
-    app.config['SECRET_KEY'] = 'dictum_secret_key_2024'
-    app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static/uploads')
+    app.config["SECRET_KEY"] = "dictum_secret_key_2024"
+    app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "static/uploads")
 
     # Inicializar Firebase
     initialize_firebase()
 
     # Criar pasta de uploads
-    if not os.path.exists(app.config['UPLOAD_FOLDER']):
-        os.makedirs(app.config['UPLOAD_FOLDER'])
+    if not os.path.exists(app.config["UPLOAD_FOLDER"]):
+        os.makedirs(app.config["UPLOAD_FOLDER"])
 
     # Registrar Blueprints
     from .routes.cadastro import cadastro_bp
