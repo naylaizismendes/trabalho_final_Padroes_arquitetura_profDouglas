@@ -11,7 +11,7 @@ def cadastrar():
         password = request.form.get("senha")
 
         try:
-            user = auth.create_user(email=email, password=password)
+            auth.create_user(email=email, password=password)
             flash("Conta criada com sucesso! Faça login.")
             return redirect("/login")
 

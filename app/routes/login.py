@@ -10,7 +10,7 @@ login_bp = Blueprint("login", __name__)
 def login():
     if request.method == "POST":
         email = request.form.get("email")
-        password = request.form.get("senha")
+        request.form.get("senha")
 
         try:
             # Verifica se o usuário existe no Firebase
@@ -20,12 +20,12 @@ def login():
             session["user_id"] = user.uid
             session["user_email"] = email
 
-            # CORRIGIDO: Redireciona diretamente para a raiz do site, evitando erros se home.index falhar
+            # Redireciona diretamente para a raiz do site
             return redirect("/")
 
         except Exception:
             flash("Usuário não encontrado ou erro na autenticação.")
-            # CORRIGIDO: Redireciona direto para a URL /login por texto
+            # Redireciona direto para a URL /login por texto
             return redirect("/login")
 
     return render_template("auth/login.html")

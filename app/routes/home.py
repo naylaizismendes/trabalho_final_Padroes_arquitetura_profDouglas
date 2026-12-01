@@ -52,8 +52,11 @@ def upload_file():
         try:
             # Processar com Whisper
             client = OpenAI()
-            audio_file = open(filepath, "rb")
-            transcription = client.audio.transcriptions.create(model="whisper-1", file=audio_file)
+            with open(filepath, "rb") as audio_file:
+                transcription = client.audio.transcriptions.create(
+                    model="whisper-1",
+                    file=audio_file,
+                )
 
             # Salvar no Firestore
             db = get_db()
