@@ -1,21 +1,29 @@
-# ADR 0005: Geração Dinâmica de Documentos .docx com python-docx
+# ADR 0005: Transcrição via API OpenAI Whisper
 
 ## Status
 Aceito
 
 ## Contexto
-Após transcrever e revisar o depoimento na interface web, o profissional do direito precisa baixar um documento pronto para uso jurídico com formatação consistente (fonte Arial 12, texto justificado e metadados cronológicos) sem depender de editores externos apenas para aplicar o layout básico.
+O núcleo do Dictum é transformar áudio de audiências/depoimentos em texto. Era necessário escolher um mecanismo de transcrição viável no prazo, com qualidade aceitável em português e integração simples com Flask.
 
 ## Decisão
-Gerar o ficheiro `.docx` em memória de forma dinâmica utilizando a biblioteca `python-docx` a partir do texto revisado da transcrição.
+Usar a **API OpenAI Whisper** (`whisper-1`) por meio do adaptador `OpenAITranscriber`, que implementa a porta `Transcriber`.
 
-## Alternativas Consideradas
-- **Exportação apenas em texto simples (`.txt`) ou copiar e colar manual:** Descartado porque não aplica automaticamente a formatação exigida nem os metadados de controlo, aumentando o trabalho manual do utilizador.
-- **Geração de PDF como formato principal:** Descartado porque o documento final no fluxo do projeto foi definido em formato editável Microsoft Word (`.docx`) para eventuais ajustes finais no gabinete ou escritório.
+## Alternativas consideradas
+- **Faster-Whisper local (modelo small em CPU)**: descartado neste momento por exigir gestão de modelo, dependências nativas e tempo de setup/hardware mais imprevisível para todos os integrantes e para a correção.
+- **Outro provedor cloud de speech-to-text**: descartado para reduzir dispersão; OpenAI já atende o fluxo e tem SDK estável.
+- **Transcrição manual / sem IA**: descartado porque elimina o valor principal do sistema.
 
 ## Consequências
-- **Positivas:** Padronização visual automática na exportação e geração rápida sem criar ficheiros temporários permanentes no disco.
-- **Negativas:** Acoplamento à estrutura e regras de formatação definidas na biblioteca `python-docx` e necessidade de tratar caracteres ou quebras de linha inesperadas no texto editado.
+**Positivas**
+- Integração rápida (`openai` SDK).
+- Qualidade de transcrição boa para o protótipo.
+- Encaixa na porta `Transcriber` (pode ser trocado depois sem reescrever a rota).
 
-## Pull Request de Implementação
-- [Aguardando link do PR]
+**Negativas**
+- Custo por uso e dependência de internet.
+- Áudio sensível trafega para terceiro (política de privacidade/compliance precisam ser consideradas em produção).
+- Latência e limites da API ficam fora do controle do time.
+
+## Pull Request de implementação
+- [colar link do PR] 

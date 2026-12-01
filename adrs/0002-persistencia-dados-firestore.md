@@ -1,21 +1,29 @@
-# ADR 0002: Persistência de Transcrições e Usuários no Firebase Cloud Firestore
+# ADR 0002: Persistência de histórico e autenticação com Firebase
 
 ## Status
 Aceito
 
 ## Contexto
-O Dictum precisa armazenar os dados de cadastro dos usuários (advogados, magistrados e promotores) e o histórico cronológico das transcrições realizadas, permitindo que o profissional revise, edite e recupere suas atas a qualquer momento de forma síncrona. Ao mesmo tempo, os arquivos de áudio originais não precisam ser mantidos em nuvem após o processamento local por questões de privacidade e custo de armazenamento.
+O sistema precisa de contas de usuário e de um histórico de transcrições por usuário. Não há equipe dedicada a operar banco próprio, e o Projeto Integrador já apontava para Firebase.
 
 ## Decisão
-Utilizar o Firebase Cloud Firestore (banco de dados NoSQL orientado a documentos) associado ao Firebase Authentication para persistir os registros de usuários e os documentos de transcrição vinculados ao `user_id` autenticado.
+Usar **Firebase Authentication** para contas e **Cloud Firestore** para persistir o histórico de transcrições associado ao `user_id`.
 
-## Alternativas Consideradas
-- **Banco de Dados Relacional (PostgreSQL/MySQL):** Descartado porque exigiria provisionamento de servidor de banco de dados, gerenciamento de migrações de esquema e configuração separada de autenticação para um modelo de dados simples centrado em documentos textuais por usuário.
-- **Armazenamento Local em Arquivos JSON/SQLite:** Descartado porque impediria o acesso remoto ao histórico de transcrições a partir de diferentes dispositivos e não ofereceria regras de segurança nativas em nuvem por usuário autenticado.
+## Alternativas consideradas
+- **PostgreSQL/MySQL self-hosted**: descartado pelo custo de setup, backup e operação no prazo da disciplina.
+- **SQLite local apenas**: descartado porque o histórico não ficaria compartilhado entre máquinas/sessões de forma confiável e dificultaria autenticação centralizada.
+- **Somente arquivos no disco**: descartado por falta de consulta estruturada por usuário e risco de inconsistência.
 
 ## Consequências
-- **Positivas:** Sincronização imediata das edições feitas no editor web, alta disponibilidade gerenciada pela nuvem e controle de acesso isolado por `user_id` via Security Rules.
-- **Negativas:** Dependência de conexão com a internet para salvar alterações e consultar o histórico, além de limitação para consultas relacionais complexas.
+**Positivas**
+- Auth e banco gerenciados, com SDK oficial em Python.
+- Histórico vinculado ao usuário autenticado de forma direta.
+- Menos código de infraestrutura no repositório.
 
-## Pull Request de Implementação
-- [Aguardando link do PR]
+**Negativas**
+- Dependência de rede e do provedor Firebase.
+- Modelo de dados e regras ficam acoplados ao ecossistema Google.
+- Credenciais (`serviceAccountKey.json`) exigem cuidado para não versionar segredo.
+
+## Pull Request de implementação
+- [colar link do PR]
