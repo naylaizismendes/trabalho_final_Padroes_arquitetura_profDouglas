@@ -1,28 +1,39 @@
-flask 
--> micro framework para desenvolvimento web 
--> mínimo necessário para aplicação micro 
+# Dictum
 
-#criar ambiente virtual 
-python -m venv venv
+Aplicação web para transcrição de áudios de audiências e depoimentos jurídicos, com histórico por usuário.
 
+Stack principal:
+- Python + Flask (Blueprints)
+- Firebase Authentication + Cloud Firestore
+- OpenAI Whisper API (`whisper-1`)
+- Organização interna com ports & adapters
 
-#ativar ambiente virtual 
-venv\Scripts\activate 
+---
 
-#instalar flask
+## O que o sistema faz
 
-pip install Flask 
+1. Cadastro e login de usuário (Firebase Auth)
+2. Upload de áudio/vídeo (`.mp3`, `.mp4`, `.wav`, `.m4a`)
+3. Transcrição via OpenAI Whisper
+4. Persistência do resultado no Firestore
+5. Consulta do histórico do usuário autenticado
 
-#executar aplicação
-python app.py
+---
 
-#servidor local host
+## Pré-requisitos
 
-http://127.0.0.1:5000
+- Python 3.11+ (recomendado)
+- Conta OpenAI com API key
+- Projeto Firebase com:
+  - Authentication habilitado
+  - Firestore criado
+  - arquivo de credencial de conta de serviço (`serviceAccountKey.json`)
 
+---
 
- venv\Scripts\pip freeze
+## Como rodar localmente
 
-instalar no seu pc 
-ambiente virtiual
-venv/bin/pip3 install -r requiments.txt
+### 1. Clonar o repositório
+```bash
+git clone https://github.com/<SEU_USUARIO>/<SEU_REPOSITORIO>.git
+cd <SEU_REPOSITORIO>
